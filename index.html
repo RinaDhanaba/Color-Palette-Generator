@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Palette Generator</title>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --dark-color: #2c3e50;
+            --light-color: #f5f7fa;
+            --text-color: #333;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--dark-color);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .color-controls {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .color-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            color: var(--dark-color);
+        }
+
+        .color-wheel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .color-wheel {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            margin: 20px auto;
+            position: relative;
+            background: conic-gradient(
+                from 0deg,
+                #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000
+            );
+            box-shadow: var(--box-shadow);
+            cursor: pointer;
+        }
+
+        .color-wheel-selector {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 3px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
+        .color-inputs {
+            display: flex;
+            flex-direction:row;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .color-input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .color-input-group label {
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input[type="color"] {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            align-self: center;
+        }
+
+        input[type="range"] {
+            width: 100%;
+        }
+
+        .scheme-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .scheme-btn {
+            padding: 12px 15px;
+            background: var(--light-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .scheme-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .scheme-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .color-item {
+            height: 80px;
+            border-radius: var(--border-radius);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 10px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            box-shadow: var(--box-shadow);
+        }
+
+        .color-item:hover {
+            transform: scale(1.05);
+        }
+
+        .color-item.selected {
+            box-shadow: 0 0 0 3px white, 0 0 0 6px var(--dark-color);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--light-color);
+            color: var(--text-color);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .export-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px;
+            background: var(--light-color);
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .color-info {
+            margin-top: 30px;
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .color-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .color-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            background: var(--light-color);
+        }
+
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius);
+            border: 1px solid #ddd;
+        }
+
+        .color-values {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .color-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .color-hex, .color-rgb {
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="color-controls">
+            <div class="panel">
+                <h2 class="panel-title">Color Selection</h2>
+                <div class="color-wheel-container">
+                    <div class="color-wheel" id="colorWheel">
+                        <div class="color-wheel-selector" id="colorSelector"></div>
+                    </div>
+                    
+                    <div class="color-inputs">
+                        <div class="color-input-group">
+                            <label for="baseColor">Base Color</label>
+                            <input type="color" id="baseColor" value="#3498db">
+                        </div>
+                        
+                        <div class="color-input-group">
+                            <label for="hueRange">Hue: <span id="hueValue">200</span>°</label>
+                            <input type="range" id="hueRange" min="0" max="360" value="200">
+                        </div>
+                        
+                        <div class="color-input-group">
+                            <label for="saturationRange">Saturation: <span id="saturationValue">70</span>%</label>
+                            <input type="range" id="saturationRange" min="0" max="100" value="70">
+                        </div>
+                        
+                        <div class="color-input-group">
+                            <label for="lightnessRange">Lightness: <span id="lightnessValue">50</span>%</label>
+                            <input type="range" id="lightnessRange" min="0" max="100" value="50">
+                        </div>
+                    </div>
+                </div>              
+
+            </div>
+        
+        
+            <div class="panel">
+                <h2 class="panel-title">Color Palette</h2>
+
+                    <div class="scheme-options">
+                        <button class="scheme-btn active" data-scheme="monochromatic">Monochromatic</button>
+                        <button class="scheme-btn" data-scheme="analogous">Analogous</button>
+                        <button class="scheme-btn" data-scheme="complementary">Complementary</button>
+                        <button class="scheme-btn" data-scheme="triadic">Triadic</button>
+                        <button class="scheme-btn" data-scheme="tetradic">Tetradic</button>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="generateBtn">Generate Palette</button>
+                        <button class="btn btn-secondary" id="randomBtn">Random Color</button>
+                    </div>
+                    
+                    <div class="export-options">
+                        <button class="export-btn" id="exportCSS">Export as CSS</button>
+                        <button class="export-btn" id="exportSCSS">Export as SCSS</button>
+                        <button class="export-btn" id="copyColors">Copy Colors</button>
+                    </div>
+
+                <div class="color-palette" id="colorPalette">
+                    <!-- Color items will be generated here -->
+                </div>
+
+                <div class="color-info">
+                    <h2 class="panel-title">Color Details</h2>
+                    <div class="color-details" id="colorDetails">
+                        <!-- Color details will be displayed here -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const colorWheel = document.getElementById('colorWheel');
+        const colorSelector = document.getElementById('colorSelector');
+        const baseColorInput = document.getElementById('baseColor');
+        const hueRange = document.getElementById('hueRange');
+        const saturationRange = document.getElementById('saturationRange');
+        const lightnessRange = document.getElementById('lightnessRange');
+        const hueValue = document.getElementById('hueValue');
+        const saturationValue = document.getElementById('saturationValue');
+        const lightnessValue = document.getElementById('lightnessValue');
+        const schemeButtons = document.querySelectorAll('.scheme-btn');
+        const generateBtn = document.getElementById('generateBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const colorPalette = document.getElementById('colorPalette');
+        const exportCSS = document.getElementById('exportCSS');
+        const exportSCSS = document.getElementById('exportSCSS');
+        const copyColors = document.getElementById('copyColors');
+        const colorDetails = document.getElementById('colorDetails');
+        
+        // State
+        let selectedColor = '#3498db';
+        let currentScheme = 'monochromatic';
+        let paletteColors = [];
+        
+        // Initialize
+        function init() {
+            updateColorFromWheel(125, 125); // Center of the wheel
+            generateColorScheme();
+            
+            // Event Listeners
+            colorWheel.addEventListener('click', handleColorWheelClick);
+            colorWheel.addEventListener('mousemove', handleColorWheelMove);
+            
+            baseColorInput.addEventListener('input', handleBaseColorChange);
+            hueRange.addEventListener('input', handleHSLChange);
+            saturationRange.addEventListener('input', handleHSLChange);
+            lightnessRange.addEventListener('input', handleHSLChange);
+            
+            schemeButtons.forEach(btn => {
+                btn.addEventListener('click', handleSchemeChange);
+            });
+            
+            generateBtn.addEventListener('click', generateColorScheme);
+            randomBtn.addEventListener('click', generateRandomColor);
+            
+            exportCSS.addEventListener('click', exportAsCSS);
+            exportSCSS.addEventListener('click', exportAsSCSS);
+            copyColors.addEventListener('click', copyColorsToClipboard);
+        }
+        
+        // Color Wheel Interaction
+        function handleColorWheelClick(e) {
+            const rect = colorWheel.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            updateColorFromWheel(x, y);
+            generateColorScheme();
+        }
+        
+        function handleColorWheelMove(e) {
+            if (e.buttons === 1) { // Only if mouse button is pressed
+                const rect = colorWheel.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                updateColorFromWheel(x, y);
+                generateColorScheme();
+            }
+        }
+        
+        function updateColorFromWheel(x, y) {
+            const centerX = colorWheel.offsetWidth / 2;
+            const centerY = colorWheel.offsetHeight / 2;
+            
+            const deltaX = x - centerX;
+            const deltaY = y - centerY;
+            
+            // Calculate angle and distance from center
+            let angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+            if (angle < 0) angle += 360;
+            
+            const distance = Math.min(Math.sqrt(deltaX * deltaX + deltaY * deltaY), centerX);
+            const saturation = Math.min(100, (distance / centerX) * 100);
+            
+            // Update selector position
+            const selectorX = centerX + (saturation / 100) * centerX * Math.cos(angle * Math.PI / 180);
+            const selectorY = centerY + (saturation / 100) * centerY * Math.sin(angle * Math.PI / 180);
+            
+            colorSelector.style.left = `${selectorX - 10}px`;
+            colorSelector.style.top = `${selectorY - 10}px`;
+            
+            // Update HSL values
+            hueRange.value = Math.round(angle);
+            saturationRange.value = Math.round(saturation);
+            
+            // Update value displays
+            hueValue.textContent = Math.round(angle);
+            saturationValue.textContent = Math.round(saturation);
+            
+            // Update selected color
+            selectedColor = hslToHex(angle, saturation, lightnessRange.value);
+            baseColorInput.value = selectedColor;
+        }
+        
+        // Color Input Handlers
+        function handleBaseColorChange(e) {
+            selectedColor = e.target.value;
+            
+            // Convert hex to HSL
+            const hsl = hexToHSL(selectedColor);
+            hueRange.value = Math.round(hsl.h);
+            saturationRange.value = Math.round(hsl.s);
+            lightnessRange.value = Math.round(hsl.l);
+            
+            // Update value displays
+            hueValue.textContent = Math.round(hsl.h);
+            saturationValue.textContent = Math.round(hsl.s);
+            lightnessValue.textContent = Math.round(hsl.l);
+            
+            generateColorScheme();
+        }
+        
+        function handleHSLChange() {
+            const h = parseInt(hueRange.value);
+            const s = parseInt(saturationRange.value);
+            const l = parseInt(lightnessRange.value);
+            
+            // Update value displays
+            hueValue.textContent = h;
+            saturationValue.textContent = s;
+            lightnessValue.textContent = l;
+            
+            selectedColor = hslToHex(h, s, l);
+            baseColorInput.value = selectedColor;
+            
+            // Update selector position
+            const centerX = colorWheel.offsetWidth / 2;
+            const centerY = colorWheel.offsetHeight / 2;
+            
+            const angle = h * Math.PI / 180;
+            const distance = (s / 100) * centerX;
+            
+            const selectorX = centerX + distance * Math.cos(angle);
+            const selectorY = centerY + distance * Math.sin(angle);
+            
+            colorSelector.style.left = `${selectorX - 10}px`;
+            colorSelector.style.top = `${selectorY - 10}px`;
+            
+            generateColorScheme();
+        }
+        
+        function handleSchemeChange(e) {
+            schemeButtons.forEach(btn => btn.classList.remove('active'));
+            e.target.classList.add('active');
+            
+            currentScheme = e.target.dataset.scheme;
+            generateColorScheme();
+        }
+        
+        // Color Scheme Generation
+        function generateColorScheme() {
+            const baseHSL = hexToHSL(selectedColor);
+            let colors = [];
+            
+            switch(currentScheme) {
+                case 'monochromatic':
+                    colors = generateMonochromatic(baseHSL);
+                    break;
+                case 'analogous':
+                    colors = generateAnalogous(baseHSL);
+                    break;
+                case 'complementary':
+                    colors = generateComplementary(baseHSL);
+                    break;
+                case 'triadic':
+                    colors = generateTriadic(baseHSL);
+                    break;
+                case 'tetradic':
+                    colors = generateTetradic(baseHSL);
+                    break;
+            }
+            
+            // Update palette display
+            updatePaletteDisplay(colors);
+            paletteColors = colors;
+            updateColorDetails();
+        }
+        
+        function generateMonochromatic(baseHSL) {
+            const colors = [];
+            
+            // Base color
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, baseHSL.l));
+            
+            // Lighter variations
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, Math.min(100, baseHSL.l + 30)));
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, Math.min(100, baseHSL.l + 15)));
+            
+            // Darker variations
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, Math.max(0, baseHSL.l - 15)));
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, Math.max(0, baseHSL.l - 30)));
+            
+            return colors;
+        }
+        
+        function generateAnalogous(baseHSL) {
+            const colors = [];
+            
+            colors.push(hslToHex((baseHSL.h - 30 + 360) % 360, baseHSL.s, baseHSL.l));
+            colors.push(hslToHex((baseHSL.h - 15 + 360) % 360, baseHSL.s, baseHSL.l));
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, baseHSL.l)); // Base
+            colors.push(hslToHex((baseHSL.h + 15) % 360, baseHSL.s, baseHSL.l));
+            colors.push(hslToHex((baseHSL.h + 30) % 360, baseHSL.s, baseHSL.l));
+            
+            return colors;
+        }
+        
+        function generateComplementary(baseHSL) {
+            const colors = [];
+            
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, baseHSL.l)); // Base
+            colors.push(hslToHex((baseHSL.h + 180) % 360, baseHSL.s, baseHSL.l)); // Complement
+            
+            // Additional variations
+            colors.push(hslToHex(baseHSL.h, Math.min(100, baseHSL.s + 20), baseHSL.l));
+            colors.push(hslToHex((baseHSL.h + 180) % 360, Math.min(100, baseHSL.s + 20), baseHSL.l));
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, Math.min(100, baseHSL.l + 20)));
+            
+            return colors;
+        }
+        
+        function generateTriadic(baseHSL) {
+            const colors = [];
+            
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, baseHSL.l)); // Base
+            colors.push(hslToHex((baseHSL.h + 120) % 360, baseHSL.s, baseHSL.l));
+            colors.push(hslToHex((baseHSL.h + 240) % 360, baseHSL.s, baseHSL.l));
+            
+            // Additional variations
+            colors.push(hslToHex(baseHSL.h, Math.min(100, baseHSL.s + 20), baseHSL.l));
+            colors.push(hslToHex((baseHSL.h + 120) % 360, Math.min(100, baseHSL.s + 20), baseHSL.l));
+            
+            return colors;
+        }
+        
+        function generateTetradic(baseHSL) {
+            const colors = [];
+            
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, baseHSL.l)); // Base
+            colors.push(hslToHex((baseHSL.h + 90) % 360, baseHSL.s, baseHSL.l));
+            colors.push(hslToHex((baseHSL.h + 180) % 360, baseHSL.s, baseHSL.l));
+            colors.push(hslToHex((baseHSL.h + 270) % 360, baseHSL.s, baseHSL.l));
+            
+            // Additional variation
+            colors.push(hslToHex(baseHSL.h, baseHSL.s, Math.min(100, baseHSL.l + 20)));
+            
+            return colors;
+        }
+        
+        function updatePaletteDisplay(colors) {
+            colorPalette.innerHTML = '';
+            
+            colors.forEach((color, index) => {
+                const colorItem = document.createElement('div');
+                colorItem.className = 'color-item';
+                colorItem.style.backgroundColor = color;
+                colorItem.innerHTML = `<span>${color}</span>`;
+                
+                colorItem.addEventListener('click', () => {
+                    // Copy color to clipboard when clicked
+                    navigator.clipboard.writeText(color)
+                        .then(() => {
+                            // Visual feedback
+                            const originalText = colorItem.innerHTML;
+                            colorItem.innerHTML = '<span>Copied!</span>';
+                            setTimeout(() => {
+                                colorItem.innerHTML = originalText;
+                            }, 1000);
+                        })
+                        .catch(err => {
+                            console.error('Failed to copy: ', err);
+                        });
+                });
+                
+                colorPalette.appendChild(colorItem);
+            });
+        }
+        
+        // Random Color Generator
+        function generateRandomColor() {
+            const randomHue = Math.floor(Math.random() * 360);
+            const randomSaturation = 30 + Math.floor(Math.random() * 70); // 30-100%
+            const randomLightness = 30 + Math.floor(Math.random() * 40); // 30-70%
+            
+            selectedColor = hslToHex(randomHue, randomSaturation, randomLightness);
+            baseColorInput.value = selectedColor;
+            
+            hueRange.value = randomHue;
+            saturationRange.value = randomSaturation;
+            lightnessRange.value = randomLightness;
+            
+            hueValue.textContent = randomHue;
+            saturationValue.textContent = randomSaturation;
+            lightnessValue.textContent = randomLightness;
+            
+            generateColorScheme();
+        }
+        
+        // Export Functions
+        function exportAsCSS() {
+            let css = ':root {\n';
+            paletteColors.forEach((color, index) => {
+                css += `  --color-${index + 1}: ${color};\n`;
+            });
+            css += '}';
+            
+            // Create a download link
+            downloadFile('color-palette.css', css);
+        }
+        
+        function exportAsSCSS() {
+            let scss = '';
+            paletteColors.forEach((color, index) => {
+                scss += `$color-${index + 1}: ${color};\n`;
+            });
+            
+            // Create a download link
+            downloadFile('color-palette.scss', scss);
+        }
+        
+        function copyColorsToClipboard() {
+            const colorText = paletteColors.join('\n');
+            navigator.clipboard.writeText(colorText)
+                .then(() => {
+                    alert('Colors copied to clipboard!');
+                })
+                .catch(err => {
+                    console.error('Failed to copy: ', err);
+                });
+        }
+        
+        function downloadFile(filename, content) {
+            const element = document.createElement('a');
+            const file = new Blob([content], {type: 'text/plain'});
+            element.href = URL.createObjectURL(file);
+            element.download = filename;
+            document.body.appendChild(element);
+            element.click();
+            document.body.removeChild(element);
+        }
+        
+        // Update Color Details
+        function updateColorDetails() {
+            colorDetails.innerHTML = '';
+            
+            paletteColors.forEach((color, index) => {
+                const colorDetailItem = document.createElement('div');
+                colorDetailItem.className = 'color-detail-item';
+                
+                const colorSwatch = document.createElement('div');
+                colorSwatch.className = 'color-swatch';
+                colorSwatch.style.backgroundColor = color;
+                
+                const colorValues = document.createElement('div');
+                colorValues.className = 'color-values';
+                
+                const colorName = document.createElement('div');
+                colorName.className = 'color-name';
+                colorName.textContent = `Color ${index + 1}`;
+                
+                const colorHex = document.createElement('div');
+                colorHex.className = 'color-hex';
+                colorHex.textContent = `HEX: ${color}`;
+                
+                const rgb = hexToRgb(color);
+                const colorRgb = document.createElement('div');
+                colorRgb.className = 'color-rgb';
+                colorRgb.textContent = `RGB: ${rgb.r}, ${rgb.g}, ${rgb.b}`;
+                
+                colorValues.appendChild(colorName);
+                colorValues.appendChild(colorHex);
+                colorValues.appendChild(colorRgb);
+                
+                colorDetailItem.appendChild(colorSwatch);
+                colorDetailItem.appendChild(colorValues);
+                
+                colorDetails.appendChild(colorDetailItem);
+            });
+        }
+        
+        // Utility Functions
+        function hslToHex(h, s, l) {
+            h /= 360;
+            s /= 100;
+            l /= 100;
+            
+            let r, g, b;
+            
+            if (s === 0) {
+                r = g = b = l; // achromatic
+            } else {
+                const hue2rgb = (p, q, t) => {
+                    if (t < 0) t += 1;
+                    if (t > 1) t -= 1;
+                    if (t < 1/6) return p + (q - p) * 6 * t;
+                    if (t < 1/2) return q;
+                    if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+                    return p;
+                };
+                
+                const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+                const p = 2 * l - q;
+                
+                r = hue2rgb(p, q, h + 1/3);
+                g = hue2rgb(p, q, h);
+                b = hue2rgb(p, q, h - 1/3);
+            }
+            
+            const toHex = x => {
+                const hex = Math.round(x * 255).toString(16);
+                return hex.length === 1 ? '0' + hex : hex;
+            };
+            
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+        
+        function hexToHSL(hex) {
+            // Remove the # if present
+            hex = hex.replace(/^#/, '');
+            
+            // Parse r, g, b
+            let r, g, b;
+            if (hex.length === 3) {
+                r = parseInt(hex[0] + hex[0], 16) / 255;
+                g = parseInt(hex[1] + hex[1], 16) / 255;
+                b = parseInt(hex[2] + hex[2], 16) / 255;
+            } else {
+                r = parseInt(hex.substring(0, 2), 16) / 255;
+                g = parseInt(hex.substring(2, 4), 16) / 255;
+                b = parseInt(hex.substring(4, 6), 16) / 255;
+            }
+            
+            // Find min and max
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            
+            // Calculate lightness
+            let l = (max + min) / 2;
+            
+            // Calculate saturation
+            let s = 0;
+            if (max !== min) {
+                s = l > 0.5 ? (max - min) / (2 - max - min) : (max - min) / (max + min);
+            }
+            
+            // Calculate hue
+            let h = 0;
+            if (max !== min) {
+                switch (max) {
+                    case r:
+                        h = (g - b) / (max - min) + (g < b ? 6 : 0);
+                        break;
+                    case g:
+                        h = (b - r) / (max - min) + 2;
+                        break;
+                    case b:
+                        h = (r - g) / (max - min) + 4;
+                        break;
+                }
+                h /= 6;
+            }
+            
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+        
+        function hexToRgb(hex) {
+            // Remove the # if present
+            hex = hex.replace(/^#/, '');
+            
+            // Parse r, g, b
+            let r, g, b;
+            if (hex.length === 3) {
+                r = parseInt(hex[0] + hex[0], 16);
+                g = parseInt(hex[1] + hex[1], 16);
+                b = parseInt(hex[2] + hex[2], 16);
+            } else {
+                r = parseInt(hex.substring(0, 2), 16);
+                g = parseInt(hex.substring(2, 4), 16);
+                b = parseInt(hex.substring(4, 6), 16);
+            }
+            
+            return { r, g, b };
+        }
+        
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
